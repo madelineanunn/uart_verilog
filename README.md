@@ -4,7 +4,7 @@ A UART transmitter and receiver (8N1, configurable baud) written in Verilog,
 checked by an automated cocotb + pytest test suite that runs on every push
 through GitHub Actions.
 
-![CI](https://github.com/madelineanunn/uart-verilog/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/madelineanunn/uart_verilog/actions/workflows/ci.yml/badge.svg)
 
 ## What's here
 
