@@ -10,10 +10,11 @@ through GitHub Actions.
 
 ```
 rtl/uart_tx.v           UART transmitter (done)
-rtl/uart_rx.v           UART receiver (in progress)
+rtl/uart_rx.v           UART receiver (done)
 tb/uart_loopback.v      Test wrapper: TX output wired into RX input
 tests/test_uart_tx.py   TX tests: framing, random bytes, busy/done timing, back-to-back frames
-tests/test_uart_rx.py   RX tests: random bytes, back-to-back frames, framing error, glitch rejection
+tests/test_uart_rx.py   RX tests: random bytes, back-to-back frames, framing error, glitch rejection,
+                        baud mismatch, line held low, reset mid-frame
 tests/test_loopback.py  End-to-end test: all 256 byte values through TX -> RX
 tests/test_runner.py    pytest entry point (builds with Icarus Verilog, runs cocotb)
 .github/workflows/ci.yml  Runs the full regression on every push
@@ -57,6 +58,6 @@ to watch `tx`, `tx_busy` and the state machine change bit by bit.
 ## Status
 
 - [x] Transmitter + tests
-- [ ] Receiver (2-flop synchronizer, mid-bit sampling, framing-error detection)
-- [ ] Loopback test passing
+- [x] Receiver (2-flop synchronizer, mid-bit sampling, framing-error detection)
+- [x] Loopback test passing
 - [ ] Run on an FPGA board (echo bytes typed in a serial terminal)

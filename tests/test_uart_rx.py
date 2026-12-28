@@ -7,9 +7,9 @@ serial data, then checks what the receiver reports.
 import random
 
 import cocotb
-from cocotb.triggers import ClockCycles, RisingEdge
+from cocotb.triggers import ClockCycles, RisingEdge, Timer
 
-from uart_helpers import clks_per_bit, frame_bits, start_and_reset
+from uart_helpers import CLK_PERIOD_NS, clks_per_bit, frame_bits, start_and_reset
 
 RX_IDLE = {"rx": 1}
 
@@ -130,3 +130,51 @@ async def test_valid_is_one_cycle(dut):
     await drive_bits(dut, frame_bits(0x99))
     await settle(dut)
     assert high_cycles == 1, f"rx_valid was high for {high_cycles} cycles"
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+@cocotb.parametrize(percent=[-3, 3])
+async def test_baud_mismatch(dut, percent):
+    """A sender whose bits are 3% short or long is still received correctly."""
+    await start_and_reset(dut, RX_IDLE)
+    mon = Monitor(dut)
+    bit_ps = clks_per_bit(dut) * CLK_PERIOD_NS * 10 * (100 + percent)
+    message = [0x00, 0xFF, 0x55, 0xAA, 0x80, 0x01]
+    for byte in message:
+        for b in frame_bits(byte):
+            dut.rx.value = b
+            await Timer(bit_ps, unit="ps")
+    await settle(dut)
+    assert mon.bytes == message, f"received {[hex(b) for b in mon.bytes]}"
+    assert mon.errors == 0
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_line_held_low(dut):
+    """A line stuck low (a "break") is one error, not a stream of frames."""
+    await start_and_reset(dut, RX_IDLE)
+    mon = Monitor(dut)
+    await drive_bits(dut, [0] * 35)
+    await settle(dut)
+    assert mon.errors == 1, f"rx_error pulsed {mon.errors} times"
+    assert mon.bytes == []
+    await drive_bits(dut, frame_bits(0xC3))
+    await settle(dut)
+    assert mon.bytes == [0xC3], f"after the break, received {mon.bytes}"
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_reset_mid_frame(dut):
+    """Reset during a frame drops it; the next frame is received normally."""
+    await start_and_reset(dut, RX_IDLE)
+    mon = Monitor(dut)
+    await drive_bits(dut, frame_bits(0x5A)[:5])
+    dut.rx.value = 1
+    dut.rst.value = 1
+    await ClockCycles(dut.clk, 3)
+    dut.rst.value = 0
+    await settle(dut, bits=12)
+    assert mon.bytes == [] and mon.errors == 0, "the aborted frame was reported"
+    await drive_bits(dut, frame_bits(0x5A))
+    await settle(dut)
+    assert mon.bytes == [0x5A]
