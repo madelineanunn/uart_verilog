@@ -10,7 +10,7 @@ through GitHub Actions.
 
 ```
 rtl/uart_tx.v           UART transmitter (done)
-rtl/uart_rx.v           UART receiver (in progress)
+rtl/uart_rx.v           UART receiver (done)
 tb/uart_loopback.v      Test wrapper: TX output wired into RX input
 tests/test_uart_tx.py   TX tests: framing, random bytes, busy/done timing, back-to-back frames
 tests/test_uart_rx.py   RX tests: random bytes, back-to-back frames, framing error, glitch rejection
@@ -56,7 +56,7 @@ to watch `tx`, `tx_busy` and the state machine change bit by bit.
 
 ## Status
 
-- [x] Transmitter + tests
+- [x] Transmitter and tests
 - [x] Receiver (2-flop synchronizer, mid-bit sampling, framing-error detection)
-- [ ] Loopback test passing
+- [x] Loopback test passing
 - [ ] Run on an FPGA board (echo bytes typed in a serial terminal)
