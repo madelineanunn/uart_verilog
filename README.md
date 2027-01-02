@@ -57,6 +57,6 @@ to watch `tx`, `tx_busy` and the state machine change bit by bit.
 ## Status
 
 - [x] Transmitter + tests
-- [ ] Receiver (2-flop synchronizer, mid-bit sampling, framing-error detection)
+- [x] Receiver (2-flop synchronizer, mid-bit sampling, framing-error detection)
 - [ ] Loopback test passing
 - [ ] Run on an FPGA board (echo bytes typed in a serial terminal)
